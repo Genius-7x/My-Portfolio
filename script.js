@@ -1,20 +1,20 @@
-// ===== Smooth Scroll =====
+// ==== Smooth Scroll ====
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-  anchor.addEventListener('click', function (e) {
+  anchor.addEventListener("click", function(e) {
     e.preventDefault();
-    document.querySelector(this.getAttribute('href')).scrollIntoView({
-      behavior: 'smooth'
+    document.querySelector(this.getAttribute("href")).scrollIntoView({
+      behavior: "smooth"
     });
   });
 });
 
-// ===== Fade-in Animation =====
-const fadeElements = document.querySelectorAll('.fade-in');
+// ==== Fade-in Animation ====
+const fadeElements = document.querySelectorAll(".fade-in");
 
 const appearOnScroll = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
+      entry.target.classList.add("visible");
       appearOnScroll.unobserve(entry.target);
     }
   });
@@ -24,29 +24,92 @@ fadeElements.forEach(el => {
   appearOnScroll.observe(el);
 });
 
-// ===== Contact Form Handling with Formspree =====
-const form = document.querySelector('#contact-form');
+// ==== Toast Notification System ====
+function showToast(message, type = "success") {
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
 
-form.addEventListener('submit', async function (e) {
+  document.body.appendChild(toast);
+
+  // Show animation
+  setTimeout(() => {
+    toast.classList.add("show");
+  }, 100);
+
+  // Hide after 4 seconds
+  setTimeout(() => {
+    toast.classList.remove("show");
+    setTimeout(() => toast.remove(), 300);
+  }, 4000);
+}
+
+// Add toast styles dynamically
+const style = document.createElement("style");
+style.innerHTML = `
+.toast {
+  position: fixed;
+  bottom: 30px;
+  right: -400px;
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  box-shadow: 0 0 15px rgba(0, 255, 153, 0.6);
+  border: 1px solid rgba(0,255,153,0.5);
+  z-index: 9999;
+  transition: right 0.4s ease, opacity 0.4s ease;
+  opacity: 0;
+}
+.toast.show {
+  right: 30px;
+  opacity: 1;
+}
+.toast.success {
+  border-left: 5px solid #00ff99;
+}
+.toast.error {
+  border-left: 5px solid #ff5555;
+  box-shadow: 0 0 15px rgba(255, 85, 85, 0.6);
+}
+`;
+document.head.appendChild(style);
+
+// ==== EmailJS + Formspree Integration ====
+(function() {
+  emailjs.init("4-YuCZp7XTJE8bXR4"); // ✅ Your EmailJS Public Key
+})();
+
+document.getElementById("contact-form").addEventListener("submit", function(e) {
   e.preventDefault();
+  const form = this;
 
-  const formData = new FormData(form);
-  const action = form.getAttribute('action');
-
-  try {
-    const response = await fetch(action, {
-      method: "POST",
-      body: formData,
-      headers: { 'Accept': 'application/json' }
-    });
-
-    if (response.ok) {
-      alert("✅ Thank you! Your message has been sent.");
+  // --- EmailJS First ---
+  emailjs.sendForm("service_enhco18", "template_behnycn", form)
+    .then(() => {
+      showToast("✅ Message sent successfully", "success");
       form.reset();
-    } else {
-      alert("⚠️ Oops! There was a problem sending your message.");
-    }
-  } catch (error) {
-    alert("❌ Network error. Please try again later.");
-  }
+    })
+    .catch((err) => {
+      console.warn("⚠️ EmailJS failed, trying Formspree...", err);
+
+      // --- Formspree Fallback ---
+      fetch("https://formspree.io/f/movkqwyp", {
+        method: "POST",
+        body: new FormData(form),
+        headers: { 'Accept': 'application/json' }
+      })
+      .then(response => {
+        if (response.ok) {
+          showToast("✅ Message sent successfully", "success");
+          form.reset();
+        } else {
+          showToast("❌ Both EmailJS and Formspree failed.", "error");
+        }
+      })
+      .catch(() => {
+        showToast("❌ Network error. Please try again later.", "error");
+      });
+    });
 });
