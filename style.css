@@ -209,3 +209,61 @@ footer {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* ==== Storefront ==== */
+#storefront .storefront {
+  text-align: center;
+  max-width: 800px;
+  margin: auto;
+  background: rgba(255,255,255,0.03);
+  padding: 2rem;
+  border-radius: 14px;
+  border: 1px solid rgba(0,255,153,0.2);
+}
+
+#storefront p {
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+  color: #ddd;
+}
+
+#storefront .demos {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+#storefront .demo h3 {
+  margin-bottom: 0.5rem;
+  color: #00ff99;
+}
+
+#storefront .demo a {
+  color: #00d4ff;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.3s, text-shadow 0.3s;
+}
+
+#storefront .demo a:hover {
+  color: #00ff99;
+  text-shadow: 0 0 8px #00ff99;
+}
+
+#storefront .store-link a {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 1rem 2rem;
+  background: linear-gradient(90deg, #00ff99, #00d4ff);
+  color: #0a0a0a;
+  font-weight: bold;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+#storefront .store-link a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 14px rgba(0,255,153,0.6);
+}
